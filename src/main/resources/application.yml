@@ -178,3 +178,36 @@ server:
     key-store-password: ${SSL_PASSWORD:changeit}
     key-store-type: PKCS12
     key-alias: springboot
+
+---
+# Profile of managed container platforms that stop the idle instances, such as Google Cloud Run (docs/CLOUD_RUN.md).
+# The platform's proxy terminates HTTPS, and the managed MySQL and Redis require encrypted connections
+spring:
+  config:
+    activate:
+      on-profile: cloud
+  datasource:
+    # MYSQL_HOST includes the port
+    url: jdbc:mysql://${MYSQL_HOST}/shopping?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&sslMode=VERIFY_IDENTITY
+    hikari:
+      # Few connections, and none kept open while idle, so a serverless database can scale to zero too
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000
+      max-lifetime: 300000
+  data:
+    redis:
+      ssl:
+        enabled: true
+server:
+  port: ${PORT:8080}
+  # The client IP address of the rate limits comes from the X-Forwarded-For header that the proxy sets
+  forward-headers-strategy: native
+# No instance may be running at the scheduled times, so an external scheduler starts the application with
+# maintenance.task (MAINTENANCE_TASK) set to rotate-keys or reset-demo-data instead
+oauth2:
+  key-rotation:
+    enabled: false
+demo:
+  reset:
+    enabled: false

@@ -14,10 +14,13 @@ It is a Spring Boot 3 application backed by MySQL and Redis, and its source code
 ## Base URL
 
 ```text
-https://g-commerce.duckdns.org
+https://g-commerce-api-735961098680.europe-west1.run.app
 ```
 
 All requests use HTTPS. The endpoints live under `/api`, except the discovery documents under `/.well-known`.
+
+The API stops while nobody uses it, so the first request after a quiet period can take about 20 seconds. The following
+ones are fast.
 
 ## Demo accounts
 

@@ -90,7 +90,7 @@ springdoc:
 
 # Public address of the API, the first server of the OpenAPI document (docs-site/public/openapi.json)
 openapi:
-  production-url: ${OPENAPI_PRODUCTION_URL:https://g-commerce.duckdns.org}
+  production-url: ${OPENAPI_PRODUCTION_URL:https://g-commerce-api-735961098680.europe-west1.run.app}
 
 # Management/Actuator Configuration
 management:

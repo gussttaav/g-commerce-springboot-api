@@ -19,7 +19,7 @@ Send the access token in the `Authorization` header of every request that needs 
 
 ```http
 GET /api/users/me HTTP/1.1
-Host: g-commerce.duckdns.org
+Host: g-commerce-api-735961098680.europe-west1.run.app
 Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...
 ```
 
@@ -40,7 +40,7 @@ registering and listing products; the [API Reference](/api-reference/) shows whi
    `POST /api/auth/refresh`, without a body.
 
    ```bash
-   curl -X POST https://g-commerce.duckdns.org/api/auth/refresh \
+   curl -X POST https://g-commerce-api-735961098680.europe-west1.run.app/api/auth/refresh \
      -H "Authorization: Bearer $REFRESH_TOKEN"
    ```
 
@@ -51,7 +51,7 @@ registering and listing products; the [API Reference](/api-reference/) shows whi
    body. Both tokens are revoked immediately, even though they haven't expired.
 
    ```bash
-   curl -X POST https://g-commerce.duckdns.org/api/auth/logout \
+   curl -X POST https://g-commerce-api-735961098680.europe-west1.run.app/api/auth/logout \
      -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/json' \
      -d "{\"refreshToken\": \"$REFRESH_TOKEN\"}"

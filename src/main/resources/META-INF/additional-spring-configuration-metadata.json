@@ -4,7 +4,7 @@
       "name": "openapi.production-url",
       "type": "java.lang.String",
       "description": "Public address of the API, listed as the first server of the OpenAPI document.",
-      "defaultValue": "https://g-commerce.duckdns.org"
+      "defaultValue": "https://g-commerce-api-735961098680.europe-west1.run.app"
     },
     {
       "name": "admin.default.email",

@@ -4,7 +4,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-springboot-api/docker-build.yml?branch=main&logo=checkmarx&logoColor=white&label=tests)](https://github.com/gussttaav/g-commerce-springboot-api/actions/workflows/docker-build.yml)
 [![Deploy Status](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-springboot-api/cloud-run-deploy.yml?branch=main&logo=googlecloud&logoColor=white&label=deploy)](https://github.com/gussttaav/g-commerce-springboot-api/actions/workflows/cloud-run-deploy.yml)
 [![Documentation](https://img.shields.io/badge/Docs-API%20Reference-6366f1?logo=astro&logoColor=white)](https://g-commerce-api-docs.vercel.app)
-[![API Documentation](https://img.shields.io/badge/API%20Docs-Swagger-85EA2D?logo=swagger&logoColor=white)](https://g-commerce.duckdns.org/swagger-ui/index.html)
+[![API Documentation](https://img.shields.io/badge/API%20Docs-Swagger-85EA2D?logo=swagger&logoColor=white)](https://g-commerce-api-735961098680.europe-west1.run.app/swagger-ui/index.html)
 [![Code Quality](https://img.shields.io/badge/Code%20Quality-Checkstyle%20%7C%20PMD-blue?logo=codeclimate&logoColor=white)](https://github.com/gussttaav/g-commerce-springboot-api)
 [![Backend Docker Image](https://img.shields.io/docker/pulls/gussttaav/g-commerce-backend?logo=docker&logoColor=white&label=pulls)](https://hub.docker.com/r/gussttaav/g-commerce-backend)
 
@@ -12,7 +12,7 @@ The **G-Commerce API** is a robust, secure, and scalable backend for e-commerce 
 
 ## 🌐 Live Demo
 
-The API is deployed at `https://g-commerce.duckdns.org`, and its documentation is live at
+The API is deployed at `https://g-commerce-api-735961098680.europe-west1.run.app`, and its documentation is live at
 **[g-commerce-api-docs.vercel.app](https://g-commerce-api-docs.vercel.app)**: a quickstart, guides on
 authentication, errors, pagination and rate limits, and an interactive API reference where you can sign in with a
 [demo account](https://g-commerce-api-docs.vercel.app/introduction/#demo-accounts) and send real requests from the

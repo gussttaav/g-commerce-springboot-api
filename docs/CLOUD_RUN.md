@@ -213,20 +213,23 @@ If the other network gets `429` too, every visitor shares one limit: the proxy's
 
 ## 8. Moving the public address
 
-Until this step, the documentation and the front end use the previous address, `https://g-commerce.duckdns.org`.
+The published address is in the documentation, the configuration and the front end. To change it:
 
 1. Replace it with `$URL` in `src/main` (`application.yml` and the configuration metadata), `OpenApiSpecTest`,
    `docs-site/src` and `README.md`.
 2. Regenerate the OpenAPI document: `./mvnw test -Dtest=OpenApiSpecTest -Dopenapi.update=true`.
-3. Change the address of the API in the front end, and try "Test Request" in the documentation.
+3. Set the `API_URL` environment variable of the front end's Vercel project to `$URL/api` and redeploy it: the build
+   writes the variable to its configuration.
+4. Try the front end, and "Test Request" in the documentation.
 
 ## 9. Removing the EC2 server
 
 Only once the checks pass and the address has moved:
 
-1. Disable the termination protection of the instance and terminate it. Stopping it isn't enough: its disk and its
+1. Move or retire whatever else runs on the server: the demo of `g-commerce-thymeleaf` is at port 8444.
+2. Disable the termination protection of the instance and terminate it. Stopping it isn't enough: its disk and its
    Elastic IP address are still billed.
-2. Remove the address from `g-commerce.duckdns.org` and **then** release the Elastic IP. Otherwise the domain would point to
+3. Remove the address from `g-commerce.duckdns.org` and **then** release the Elastic IP. Otherwise the domain would point to
    an address that AWS can give to someone else.
-3. Check that no volumes or snapshots are left, and delete the security group and the key pair if nothing else uses them.
-4. Delete the `EC2_HOST`, `EC2_USER` and `EC2_SSH_KEY` secrets of the GitHub repository.
+4. Check that no volumes or snapshots are left, and delete the security group and the key pair if nothing else uses them.
+5. Delete the `EC2_HOST`, `EC2_USER` and `EC2_SSH_KEY` secrets of the GitHub repository.

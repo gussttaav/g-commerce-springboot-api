@@ -56,7 +56,7 @@ The [API Reference](/api-reference/) lists the errors of each endpoint, with exa
 ## Handling errors
 
 ```js
-const response = await fetch('https://g-commerce.duckdns.org/api/products', {
+const response = await fetch('https://g-commerce-api-735961098680.europe-west1.run.app/api/products', {
   method: 'POST',
   headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   body: JSON.stringify(product),

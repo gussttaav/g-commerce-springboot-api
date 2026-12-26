@@ -79,7 +79,7 @@ class OpenApiSpecTest extends AbstractIntegrationTest {
     void specDescribesTheProductionDeployment() throws Exception {
         JsonNode spec = objectMapper.readTree(generateSpec());
 
-        assertEquals("https://g-commerce.duckdns.org", spec.at("/servers/0/url").asText());
+        assertEquals("https://g-commerce-api-735961098680.europe-west1.run.app", spec.at("/servers/0/url").asText());
         assertFalse(spec.at("/info/description").asText().contains("{{"), "Unresolved placeholder");
         assertTrue(spec.at("/info/description").asText().contains("| Anonymous | IP address | 10 | 5 |"),
             "The description should show the production rate limits");

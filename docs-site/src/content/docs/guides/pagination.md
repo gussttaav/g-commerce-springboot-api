@@ -65,7 +65,7 @@ Request pages until `isLastPage` is `true`:
 async function fetchAllProducts() {
   const products = [];
   for (let page = 0; ; page++) {
-    const response = await fetch(`https://g-commerce.duckdns.org/api/products?page=${page}&size=100`);
+    const response = await fetch(`https://g-commerce-api-735961098680.europe-west1.run.app/api/products?page=${page}&size=100`);
     const result = await response.json();
     products.push(...result.content);
     if (result.isLastPage) return products;

@@ -16,7 +16,7 @@
   },
   "servers": [
     {
-      "url": "https://g-commerce.duckdns.org",
+      "url": "https://g-commerce-api-735961098680.europe-west1.run.app",
       "description": "Production (public demo)"
     },
     {

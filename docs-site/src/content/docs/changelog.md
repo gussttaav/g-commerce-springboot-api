@@ -3,6 +3,15 @@ title: Changelog
 description: Changes to the G-Commerce API that affect its clients.
 ---
 
+## December 2026
+
+### Changed
+
+- The API has moved to `https://g-commerce-api-735961098680.europe-west1.run.app`. The previous address,
+  `https://g-commerce.duckdns.org`, will stop working. Sign in again: tokens issued by the previous address aren't
+  valid at the new one.
+- The first request after a quiet period can take about 20 seconds, while the API starts.
+
 ## October 2026
 
 ### Added

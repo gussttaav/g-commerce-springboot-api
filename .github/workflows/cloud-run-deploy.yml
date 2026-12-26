@@ -1,0 +1,60 @@
+name: Deploy to Cloud Run
+
+# Deploys the image of each push to main to the service and the maintenance jobs created in docs/CLOUD_RUN.md, and
+# checks its health. It is skipped until the repository variables of that guide are set.
+on:
+  workflow_run:
+    workflows: ["Docker Build and Push"]
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+  # Signs in to Google Cloud with a short-lived GitHub token, so no service account key is stored
+  id-token: write
+
+concurrency:
+  group: cloud-run-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Only builds of pushes to main publish images; pull request runs only check the code
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      vars.GCP_PROJECT_ID != ''
+    env:
+      # The tag of the commit rather than latest, which Cloud Run may have cached
+      IMAGE: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/g-commerce-backend:${{ github.event.workflow_run.head_sha }}
+      CLOUDSDK_CORE_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      CLOUDSDK_RUN_REGION: ${{ vars.GCP_REGION }}
+
+    steps:
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      # If the new version doesn't start, this step fails and the previous one keeps serving the requests
+      - name: Deploy the service
+        run: gcloud run services update g-commerce-api --image "$IMAGE" --quiet
+
+      - name: Update the maintenance jobs
+        run: |
+          for job in reset-demo-data rotate-keys; do
+            gcloud run jobs update "$job" --image "$IMAGE" --quiet
+          done
+
+      - name: Check the health of the service
+        run: |
+          url=$(gcloud run services describe g-commerce-api --format 'value(status.url)')
+          curl --fail --silent --show-error --max-time 60 --retry 5 --retry-delay 10 --retry-all-errors \
+            "$url/actuator/health"

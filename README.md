@@ -2,8 +2,7 @@
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-springboot-api/docker-build.yml?branch=main&logo=github&logoColor=white)](https://github.com/gussttaav/g-commerce-springboot-api/actions/workflows/docker-build.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-springboot-api/docker-build.yml?branch=main&logo=checkmarx&logoColor=white&label=tests)](https://github.com/gussttaav/g-commerce-springboot-api/actions/workflows/docker-build.yml)
-[![Deploy Status](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-springboot-api/aws-deploy.yml?branch=main&logo=amazonaws&logoColor=white&label=deploy)](https://github.com/gussttaav/g-commerce-springboot-api/actions/workflows/aws-deploy.yml)
-[![Health Check](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-springboot-api/health-check.yml?branch=main&logo=heart&logoColor=white&label=health)](https://github.com/gussttaav/g-commerce-springboot-api/actions/workflows/health-check.yml)
+[![Deploy Status](https://img.shields.io/github/actions/workflow/status/gussttaav/g-commerce-springboot-api/cloud-run-deploy.yml?branch=main&logo=googlecloud&logoColor=white&label=deploy)](https://github.com/gussttaav/g-commerce-springboot-api/actions/workflows/cloud-run-deploy.yml)
 [![Documentation](https://img.shields.io/badge/Docs-API%20Reference-6366f1?logo=astro&logoColor=white)](https://g-commerce-api-docs.vercel.app)
 [![API Documentation](https://img.shields.io/badge/API%20Docs-Swagger-85EA2D?logo=swagger&logoColor=white)](https://g-commerce.duckdns.org/swagger-ui/index.html)
 [![Code Quality](https://img.shields.io/badge/Code%20Quality-Checkstyle%20%7C%20PMD-blue?logo=codeclimate&logoColor=white)](https://github.com/gussttaav/g-commerce-springboot-api)
@@ -83,8 +82,8 @@ be changed, so they keep working for everyone.
   - Code quality checks and tests on every pull request and push to `main`
   - Automated Docker image build and publish to Docker Hub
   - Environment-based configuration management
-  - Automated deploy to an AWS EC2 instance pulling the created images
-  - Automated availability monitoring after deployment
+  - Automated deploy of the published image to Google Cloud Run, with keyless authentication
+  - Automated health check after each deployment
 
 - **Monitoring & Management**
   - Spring Boot Actuator integration for application monitoring
@@ -110,6 +109,7 @@ be changed, so they keep working for everyone.
 - JUnit 5
 - Mockito
 - Docker & Docker Compose
+- Google Cloud Run
 - Maven
 - Lombok
 - GitHub Actions
@@ -199,7 +199,7 @@ The application is split into two Docker images:
 1. **Backend Application** (`gussttaav/g-commerce-backend`)
    - Spring Boot application
    - API endpoints and business logic
-   - Available tags: `latest`
+   - Available tags: `latest`, and the commit SHA of each build
 
 2. **Database** (`gussttaav/g-commerce-mysql`)
    - MySQL 9 with a pre-configured schema
@@ -208,7 +208,9 @@ The application is split into two Docker images:
 
 Both images are automatically built and pushed to Docker Hub on every push to this branch using GitHub Actions. Refer to the [repository documentation](https://hub.docker.com/repository/docker/gussttaav/g-commerce-backend/general) if you want to deploy the full application with docker compose.
 
-After the image is pushed to Docker Hub the application is automatically deployed to an AWS EC2 instance pulling the created images and running the associated containers using Docker Compose.
+### Serverless deployment
+
+After the image is pushed to Docker Hub, GitHub Actions deploys it to [Google Cloud Run](https://cloud.google.com/run), which stops the idle instances, with a managed MySQL-compatible database and Redis. The `cloud` profile adapts the application to it, and the scheduled tasks run as Cloud Run jobs: starting the application with `MAINTENANCE_TASK=reset-demo-data` or `MAINTENANCE_TASK=rotate-keys` runs that task and stops. See [`docs/CLOUD_RUN.md`](docs/CLOUD_RUN.md) to set it up.
 
 ## 📚 API Documentation
 

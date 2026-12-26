@@ -28,8 +28,10 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       vars.GCP_PROJECT_ID != ''
     env:
-      # The tag of the commit rather than latest, which Cloud Run may have cached
-      IMAGE: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/g-commerce-backend:${{ github.event.workflow_run.head_sha }}
+      # The image of this commit in Docker Hub, through the Artifact Registry repository that fetches it: Cloud Run's
+      # own Docker Hub mirror may not find a tag that was just pushed
+      IMAGE: "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/dockerhub/\
+        ${{ secrets.DOCKERHUB_USERNAME }}/g-commerce-backend:${{ github.event.workflow_run.head_sha }}"
       CLOUDSDK_CORE_PROJECT: ${{ vars.GCP_PROJECT_ID }}
       CLOUDSDK_RUN_REGION: ${{ vars.GCP_REGION }}
 

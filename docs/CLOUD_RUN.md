@@ -10,6 +10,7 @@ in managed services. For the traffic of a demo, everything fits in the free plan
 | MySQL | TiDB Cloud Starter (MySQL-compatible) |
 | Redis | Upstash |
 | Passwords and the key encryption secret | Secret Manager |
+| Image | Docker Hub, fetched through an Artifact Registry remote repository |
 | Deployments | `.github/workflows/cloud-run-deploy.yml`, signed in with Workload Identity Federation |
 
 The image is the one of the other deployments, with the `cloud` profile (`application.yml`): it listens on `$PORT`,
@@ -58,14 +59,27 @@ one instance). Then:
 
 ```bash
 export PROJECT_ID=your-project REGION=europe-west1
-export IMAGE=docker.io/gussttaav/g-commerce-backend:latest
+export IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/dockerhub/gussttaav/g-commerce-backend:latest"
 gcloud config set project "$PROJECT_ID"
 gcloud config set run/region "$REGION"
 gcloud services enable run.googleapis.com secretmanager.googleapis.com cloudscheduler.googleapis.com \
-  iamcredentials.googleapis.com sts.googleapis.com
+  artifactregistry.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
 ```
 
-`IMAGE` must be a build that includes the `cloud` profile: merge it to `main` first, or push an image built locally.
+Create the repository through which Cloud Run gets the image from Docker Hub. Deploying a `docker.io` image directly uses a
+mirror that may answer "not found" for a tag that was just pushed. The policy deletes the old copies:
+
+```bash
+gcloud artifacts repositories create dockerhub --location "$REGION" --repository-format docker \
+  --mode remote-repository --remote-docker-repo DOCKER-HUB
+cat > cleanup.json <<'JSON'
+[
+  {"name": "delete-old", "action": {"type": "Delete"}, "condition": {"tagState": "any", "olderThan": "7d"}},
+  {"name": "keep-recent", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 2}}
+]
+JSON
+gcloud artifacts repositories set-cleanup-policies dockerhub --location "$REGION" --policy cleanup.json --no-dry-run
+```
 
 Create the service account of the application and its secrets. Each command waits for you to paste the value, so it isn't
 kept in the shell history:
@@ -105,7 +119,8 @@ export SECRETS=MYSQL_PASSWORD=mysql-password:latest,REDIS_PASSWORD=redis-passwor
 
 gcloud run deploy g-commerce-api --image "$IMAGE" --service-account "$APP_SA" \
   --env-vars-file "$ENV_FILE" --set-secrets "$SECRETS" \
-  --cpu 1 --memory 1Gi --cpu-boost --min-instances 0 --max-instances 1 --allow-unauthenticated
+  --cpu 1 --memory 1Gi --cpu-boost --min-instances 0 --max-instances 1 --allow-unauthenticated \
+  --startup-probe httpGet.path=/actuator/health/readiness,httpGet.port=8080,periodSeconds=2,timeoutSeconds=2,failureThreshold=60
 
 for task in reset-demo-data rotate-keys; do
   gcloud run jobs create "$task" --image "$IMAGE" --service-account "$APP_SA" \
@@ -114,6 +129,10 @@ for task in reset-demo-data rotate-keys; do
   gcloud run jobs update "$task" --update-env-vars "MAINTENANCE_TASK=$task"
 done
 ```
+
+The startup probe keeps the requests waiting until the application is ready. Without it, Cloud Run considers the instance
+started as soon as the port is open and then takes the CPU away between requests, while the signing key is still being
+prepared.
 
 ## 5. Schedules
 
@@ -136,14 +155,21 @@ schedule rotate-keys '0 2 1 * *'
 
 ## 6. Deployments from GitHub Actions
 
-GitHub Actions signs in without a stored key: Google Cloud trusts the tokens of this repository's `main` branch only.
+GitHub Actions signs in without a stored key: Google Cloud trusts the tokens of this repository's `main` branch only, and
+the account they give access to can only deploy this service and its jobs.
 
 ```bash
 export REPO=gussttaav/g-commerce-springboot-api
+export REPO_ID=$(gh api "repos/$REPO" --jq .id)
 gcloud iam service-accounts create g-commerce-deploy
 export DEPLOY_SA="g-commerce-deploy@$PROJECT_ID.iam.gserviceaccount.com"
-gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+gcloud run services add-iam-policy-binding g-commerce-api \
   --member "serviceAccount:$DEPLOY_SA" --role roles/run.developer
+for task in reset-demo-data rotate-keys; do
+  gcloud run jobs add-iam-policy-binding "$task" --member "serviceAccount:$DEPLOY_SA" --role roles/run.developer
+done
+gcloud artifacts repositories add-iam-policy-binding dockerhub --location "$REGION" \
+  --member "serviceAccount:$DEPLOY_SA" --role roles/artifactregistry.reader
 gcloud iam service-accounts add-iam-policy-binding "$APP_SA" \
   --member "serviceAccount:$DEPLOY_SA" --role roles/iam.serviceAccountUser
 
@@ -151,7 +177,7 @@ gcloud iam workload-identity-pools create github --location global
 gcloud iam workload-identity-pools providers create-oidc g-commerce --location global \
   --workload-identity-pool github --issuer-uri https://token.actions.githubusercontent.com \
   --attribute-mapping 'google.subject=assertion.sub,attribute.repository=assertion.repository' \
-  --attribute-condition "assertion.repository == '$REPO' && assertion.ref == 'refs/heads/main'"
+  --attribute-condition "assertion.repository == '$REPO' && assertion.repository_id == '$REPO_ID' && assertion.ref == 'refs/heads/main'"
 export POOL=$(gcloud iam workload-identity-pools describe github --location global --format 'value(name)')
 gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" --role roles/iam.workloadIdentityUser \
   --member "principalSet://iam.googleapis.com/$POOL/attribute.repository/$REPO"
